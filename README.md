@@ -18,6 +18,9 @@ bạn được viết lại bằng TRL, Unsloth hay code của mình, miễn là
 dữ liệu của mình, benchmark của mình, hoặc cả hai (từ N19, N20, hay tự tìm), qua cùng bốn bước với cùng luật đo.
 Xem [Đường tự do](#đường-tự-do-dữ-liệu-và-benchmark-của-nhóm).
 
+Tài liệu về adapter và các bản GGUF nằm trong [docs/models](docs/models/README.md).
+Các tệp mô hình lớn được lưu ở [thư mục Google Drive](https://drive.google.com/drive/folders/19QgcZqpTM5rxX3Q10sPjW3Lo0XgOeUWx) theo yêu cầu của bài nộp.
+
 ## Hai contract của "Trợ lý Vận hành"
 
 | Contract | Model phải làm | Chấm bằng |
