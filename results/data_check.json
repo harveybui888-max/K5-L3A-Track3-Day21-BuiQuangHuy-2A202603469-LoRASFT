@@ -1,0 +1,39 @@
+{
+  "status": "data_prepared",
+  "tokenizer": "Qwen/Qwen3-0.6B",
+  "tokenizer_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "planned_training_config": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "contracts": [
+      "tool"
+    ],
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": "all-linear",
+    "lr": 0.0002,
+    "epochs": 1.0,
+    "effective_batch": 8,
+    "batch_size": 1,
+    "max_length": 1536,
+    "warmup_steps": 10,
+    "seed": 21,
+    "max_rows": null,
+    "out": "adapters/n21-lora",
+    "data": null,
+    "mask": "last"
+  },
+  "dataset": {
+    "read": 1058,
+    "after_verdict_filter": 782,
+    "after_dedupe": 727,
+    "train_task_ids": 360,
+    "dev_task_ids": 120,
+    "dev_overlap": 0,
+    "rows": 1040,
+    "tokens": 1118648,
+    "supervised_tokens": 34400,
+    "supervised_share": 0.0308
+  },
+  "longest_row_tokens": 1428
+}

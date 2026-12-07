@@ -62,16 +62,15 @@ def fetch_converter(dest: Path | None = None) -> Path:
 
 
 def fetch_binaries() -> dict:
-    """Linux/Colab: download the prebuilt CPU build of the pinned tag (no compile)."""
+    """Linux/Colab: download the pinned CPU or CUDA binaries."""
     if platform.system() != "Linux":
         raise RuntimeError("on macOS: `brew install llama.cpp` (ships llama-quantize and llama-server)")
     dest = ROOT / ".llama-bin"
+    flavour = "ubuntu-cuda-12.8-x64" if shutil.which("nvidia-smi") else "ubuntu-x64"
+    release = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_TAG}"
     if not list(dest.rglob("llama-server")):
         dest.mkdir(exist_ok=True)
-        # GPU box (Colab T4): the CUDA build, so -ngl 99 serves on the GPU; otherwise the CPU build.
-        flavour = "ubuntu-cuda-12.8-x64" if shutil.which("nvidia-smi") else "ubuntu-x64"
-        url = (f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_TAG}/"
-               f"llama-{LLAMA_TAG}-bin-{flavour}.tar.gz")      # release assets are .tar.gz (checked for b12977)
+        url = f"{release}/llama-{LLAMA_TAG}-bin-{flavour}.tar.gz"
         tgz = dest / "llama.tar.gz"
         print(f"downloading {url}")
         urllib.request.urlretrieve(url, tgz)
@@ -79,6 +78,16 @@ def fetch_binaries() -> dict:
     exe = {p.name: str(p) for p in dest.rglob("llama-*") if p.is_file()}
     for p in exe.values():
         os.chmod(p, 0o755)
+    server = exe.get("llama-server")
+    if server and flavour.startswith("ubuntu-cuda"):
+        devices = subprocess.run([server, "--list-devices"], capture_output=True, text=True, timeout=30)
+        if devices.returncode or "CUDA0" not in devices.stdout + devices.stderr:
+            url = f"{release}/cudart-llama-{LLAMA_TAG}-bin-{flavour}.tar.gz"
+            tgz = dest / "cudart.tar.gz"
+            print(f"downloading {url}")
+            urllib.request.urlretrieve(url, tgz)
+            subprocess.run(["tar", "-xzf", str(tgz), "-C", str(Path(server).parent), "--strip-components=1"],
+                           check=True)
     return {"quantize": exe.get("llama-quantize"), "server": exe.get("llama-server")}
 
 

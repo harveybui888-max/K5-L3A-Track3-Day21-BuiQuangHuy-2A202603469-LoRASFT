@@ -53,6 +53,9 @@ def build_dataset(tok, cfg: Config):
         import random
         random.Random(cfg.seed).shuffle(rows)
         rows = rows[: cfg.max_rows]
+    train_ids = {r["task_id"] for r in rows}
+    dev_ids = {t["task_id"] for t in tasks if t["split"] == "dev"}
+    report.update(train_task_ids=len(train_ids), dev_task_ids=len(dev_ids), dev_overlap=len(train_ids & dev_ids))
     feats, sup, tot = [], 0, 0
     for r in rows:
         ex = build_example(tok, r, max_length=cfg.max_length)
